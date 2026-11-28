@@ -1,14 +1,14 @@
 {
-    "name": "codemirror-lang-perl",
+    "name": "@exercism/codemirror-lang-perl",
     "version": "0.1.11",
-    "description": "Perl language support for CodeMirror",
+    "description": "Perl language support for CodeMirror, with autocomplete, for the Exercism editor",
     "author": "Glenn Rice <grice1@missouriwestern.edu>",
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/drgrice1/codemirror-lang-perl.git"
+        "url": "git+https://github.com/exercism/codemirror-lang-perl.git"
     },
-    "homepage": "https://github.com/drgrice1/codemirror-lang-perl",
+    "homepage": "https://github.com/exercism/codemirror-lang-perl",
     "scripts": {
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -29,12 +29,13 @@
     "types": "dist/index.d.ts",
     "sideEffects": false,
     "dependencies": {
+        "@codemirror/autocomplete": "^6.20.1",
         "@codemirror/language": "^6.12.3",
+        "@lezer/common": "^1.2.0",
         "@lezer/highlight": "^1.2.3",
         "@lezer/lr": "^1.4.8"
     },
     "devDependencies": {
-        "@codemirror/autocomplete": "^6.20.1",
         "@eslint/js": "^10.0.1",
         "@lezer/generator": "^1.8.0",
         "@rollup/plugin-typescript": "^12.3.0",
@@ -57,5 +58,8 @@
         "glob": "^14.0.6",
         "minimatch": "^11.0.9",
         "serialize-javascript": "^7.1.4"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }

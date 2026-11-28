@@ -9,7 +9,7 @@ import {
     delimitedIndent
 } from '@codemirror/language';
 import { styleTags, tags as t } from '@lezer/highlight';
-import { completeFromList } from '@codemirror/autocomplete';
+import { localCompletionSource, keywordCompletionSource } from './complete';
 
 export const perlLanguage = LRLanguage.define({
     name: 'perl',
@@ -98,12 +98,11 @@ export const perlLanguage = LRLanguage.define({
     languageData: { commentTokens: { line: '#' } }
 });
 
-export const perlCompletion = perlLanguage.data.of({
-    autocomplete: completeFromList([
-        { label: 'my', type: 'keyword' },
-        { label: 'use', type: 'keyword' },
-        { label: 'sub', type: 'keyword' }
-    ])
-});
+export const perlCompletion = [
+    perlLanguage.data.of({ autocomplete: localCompletionSource }),
+    perlLanguage.data.of({ autocomplete: keywordCompletionSource })
+];
 
-export const perl = () => new LanguageSupport(perlLanguage, [perlCompletion]);
+export const perl = () => new LanguageSupport(perlLanguage, perlCompletion);
+
+export { localCompletionSource, keywordCompletionSource, snippets } from './complete';
