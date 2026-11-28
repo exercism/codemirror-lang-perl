@@ -421,7 +421,7 @@ export const specialScalarVariable = new ExternalTokenizer((input, stack) => {
         if (first == 36 /* $ */ && isIdentifierChar(second)) return;
 
         // In `/^$word$/` the last `$` is an anchor, and `$/` would run past the closing delimiter.
-        const context = stack.context;
+        const context: unknown = stack.context;
         if (
             context instanceof Context &&
             context.interpolating &&
