@@ -42,13 +42,15 @@ export const perlLanguage = LRLanguage.define({
             styleTags({
                 'do continue else elsif for foreach goto if last next redo return unless until when while':
                     t.controlKeyword,
+                'given default': t.controlKeyword,
                 'bless local my our state sub': t.definitionKeyword,
+                'class field method': t.definitionKeyword,
                 'package use no import require parent base': t.moduleKeyword,
                 'constant feature lib subs async prototype': t.modifier,
                 'NamedUnaryOperator ListOperator Eval each exec fork getpid grep': t.function(t.keyword),
                 'join keys map pop print printf push say shift sort splice system time times': t.function(t.keyword),
                 'unpack unshift values wait wantarray': t.function(t.keyword),
-                'BEGIN CHECK END INIT UNITCHECK': t.processingInstruction,
+                'ADJUST BEGIN CHECK END INIT UNITCHECK': t.processingInstruction,
                 '__FILE__ __LINE__ __PACKAGE__ __SUB__': t.literal,
                 'ScalarVariable SpecialScalarVariable ArrayVariable HashVariable UnnamedParameter': t.variableName,
                 'ArrayLength/Identifier Prototype Constant/Identifier': t.variableName,

@@ -1,0 +1,103 @@
+# postfix dereference
+
+foreach my $e ($list->@*) { say $e }
+my %h = $ref->%*;
+my $last = $list->$#*;
+my $n = f()->@*;
+
+==>
+
+Program(ForStatement2(foreach,my,ScalarVariable,ParenthesizedArguments("(",PostfixDereference(ScalarVariable,ArrowOperator,"@","*"),")"),Block("{",ExpressionStatement(OutputFunction(say,ScalarVariable)),"}")),ExpressionStatement(Assignment(VariableDeclaration(my,HashVariable),"=",PostfixDereference(ScalarVariable,ArrowOperator,"%","*")),StatementEnd(";")),ExpressionStatement(Assignment(VariableDeclaration(my,ScalarVariable),"=",PostfixDereference(ScalarVariable,ArrowOperator,"$#","*")),StatementEnd(";")),ExpressionStatement(Assignment(VariableDeclaration(my,ScalarVariable),"=",PostfixDereference(CallExpression(FunctionName(Identifier),ParenthesizedArguments("(",")")),ArrowOperator,"@","*")),StatementEnd(";")))
+
+# postfix slices
+
+my @a = $list->@[0, 1];
+my @b = $hash->@{qw(a b)};
+my @c = { a => 1 }->@{ map { $_ } @k };
+
+==>
+
+Program(ExpressionStatement(Assignment(VariableDeclaration(my,ArrayVariable),"=",PostfixDereference(ScalarVariable,ArrowOperator,"@","[",Integer,Comma,Integer,"]")),StatementEnd(";")),ExpressionStatement(Assignment(VariableDeclaration(my,ArrayVariable),"=",PostfixDereference(ScalarVariable,ArrowOperator,"@","{",QWList(qw,QWListContent(QuoteLikeStartDelimiter,QWElement,QWElement,QuoteLikeEndDelimiter)),"}")),StatementEnd(";")),ExpressionStatement(Assignment(VariableDeclaration(my,ArrayVariable),"=",PostfixDereference(HashRef("{",Pair(Identifier,FatComma,Integer),"}"),ArrowOperator,"@","{",ArrayFunction(map,Block("{",ExpressionStatement(ScalarVariable),"}"),ArrayVariable),"}")),StatementEnd(";")))
+
+# constants with an arrow subscript
+
+my $r = LT_100->[$div];
+my $g = XMAS->{$i}->{day};
+
+==>
+
+Program(ExpressionStatement(Assignment(VariableDeclaration(my,ScalarVariable),"=",ArrayAccessVariable(PackageName(Identifier),ArrowOperator,"[",ScalarVariable,"]")),StatementEnd(";")),ExpressionStatement(Assignment(VariableDeclaration(my,ScalarVariable),"=",HashAccessVariable(HashAccessVariable(PackageName(Identifier),ArrowOperator,"{",ScalarVariable,"}"),ArrowOperator,"{",Identifier,"}")),StatementEnd(";")))
+
+# given, when and default
+
+given ($x) {
+    when (0) { return 1 }
+    default { return 2 }
+}
+
+==>
+
+Program(GivenStatement(given,ParenthesizedArguments("(",ScalarVariable,")"),Block("{",WhenStatement(when,ParenthesizedArguments("(",Integer,")"),Block("{",ReturnExpression(return,Integer),"}")),DefaultStatement(default,Block("{",ReturnExpression(return,Integer),"}")),"}")))
+
+# class, field, method and ADJUST
+
+class Counter 1.0;
+field $count :reader :param = 0;
+field @items;
+method add($n) { $count += $n }
+ADJUST { $count = 0 }
+
+==>
+
+Program(ClassStatement(class,PackageName(Identifier),Version,StatementEnd(";")),FieldDeclaration(field,ScalarVariable,FunctionAttribute(":",Identifier),FunctionAttribute(":",Identifier),"=",Integer,StatementEnd(";")),FieldDeclaration(field,ArrayVariable,StatementEnd(";")),MethodDefinition(method,FunctionName(Identifier),FunctionSignature(ParenthesizedArguments("(",ScalarVariable,")")),Block("{",ExpressionStatement(UpdateExpression(ScalarVariable,UpdateOp,ScalarVariable)),"}")),AdjustBlock(ADJUST,Block("{",ExpressionStatement(Assignment(ScalarVariable,"=",Integer)),"}")))
+
+# class with a block
+
+class Point :isa(Shape) {
+    field $x : param;
+}
+
+==>
+
+Program(ClassStatement(class,PackageName(Identifier),FunctionAttribute(":",Identifier,FunctionSignature(ParenthesizedArguments("(",Constant(Identifier),")"))),Block("{",FieldDeclaration(field,ScalarVariable,FunctionAttribute(":",Identifier),StatementEnd(";")),"}")))
+
+# c-style for loop with comma expressions
+
+for (my ($i, $j) = (0, 9); $i < $j; $i++, $j--) { }
+
+==>
+
+Program(ForStatement1(for,"(",Assignment(VariableDeclaration(my,"(",ScalarVariable,Comma,ScalarVariable,")"),"=",List("(",Integer,Comma,Integer,")")),StatementEnd(";"),BinaryExpression(ScalarVariable,CompareOp,ScalarVariable),StatementEnd(";"),UpdateExpression(ScalarVariable,ArithOp),Comma,UpdateExpression(ScalarVariable,ArithOp),")",Block("{","}")))
+
+# double quotes as substitution delimiters
+
+$number =~ s"\s""g;
+
+==>
+
+Program(ExpressionStatement(BinaryExpression(ScalarVariable,BindingOp,SubstitutionS(s,QuoteLikeStartDelimiter,EscapeSequence,QuoteLikeSeparatorDelimiter,QuoteLikeEndDelimiter,RegexOptions)),StatementEnd(";")))
+
+# transliteration with an empty search list
+
+my $n = y///c;
+
+==>
+
+Program(ExpressionStatement(Assignment(VariableDeclaration(my,ScalarVariable),"=",TransliterationTrOrY(y,QuoteLikeStartDelimiter,QuoteLikeSeparatorDelimiter,QuoteLikeEndDelimiter,RegexOptions)),StatementEnd(";")))
+
+# pattern after grep
+
+my @x = grep /[^-+*\d\/]/, @exp;
+
+==>
+
+Program(ExpressionStatement(Assignment(VariableDeclaration(my,ArrayVariable),"=",ListOperatorExpression(grep,Arguments(PatternMatch("/",InterpolatedStringContent,EscapeSequence,EscapeSequence,InterpolatedStringContent,"/"),Comma,ArrayVariable))),StatementEnd(";")))
+
+# dollar anchor before a closing delimiter
+
+my @x = grep(/^$language$/, @languages);
+
+==>
+
+Program(ExpressionStatement(Assignment(VariableDeclaration(my,ArrayVariable),"=",ListOperatorExpression(grep,ParenthesizedArguments("(",PatternMatch("/",InterpolatedStringContent,ScalarVariable,InterpolatedStringContent,"/"),Comma,ArrayVariable,")"))),StatementEnd(";")))
+

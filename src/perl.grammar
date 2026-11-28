@@ -102,23 +102,21 @@ statement[@isGroup=Statement] {
         (scope | kw<"async">)?
         kw<"sub">
         FunctionName { !bareword Identifier }
-        (
-             FunctionPrototype FunctionAttribute* |
-             FunctionAttribute* FunctionSignature |
-             FunctionAttribute+ |
-             FunctionAttribute* FunctionPrototypeAttribute FunctionAttribute* FunctionSignature?
-        )?
+        functionModifiers?
         (semicolon | Block)
     } |
     SingleLineStatement { (expression | ReturnExpression) statementModifier semicolon } |
     IfStatement { kw<"if"> ParenthesizedArguments Block ElsifClause* ElseClause? } |
+    GivenStatement { kw<"given"> ParenthesizedArguments Block } |
+    WhenStatement { kw<"when"> ParenthesizedArguments Block } |
+    DefaultStatement { kw<"default"> Block } |
     UnlessStatement { kw<"unless"> ParenthesizedArguments Block ElsifClause* ElseClause? } |
     WhileStatement { Label? kw<"while"> ParenthesizedArguments Block Continue? } |
     UntilStatement { Label? kw<"until"> ParenthesizedArguments Block Continue? } |
     ForStatement1 {
         Label?
         (kw<"for"> | kw<"foreach">)
-        ("(" expression? semicolon expression? semicolon expression? ")")
+        ("(" commaSep<expression> semicolon commaSep<expression> semicolon commaSep<expression> ")")
         Block
     } |
     ForStatement2 {
@@ -131,6 +129,23 @@ statement[@isGroup=Statement] {
     } |
     StandaloneBlock { Label? Block Continue? ~block semicolon? } |
     NamedBlockStatement { NamedBlock semicolon } |
+    // The class feature of Perl 5.38.
+    ClassStatement { kw<"class"> PackageName Version? FunctionAttribute* (semicolon | Block) } |
+    FieldDeclaration[@dynamicPrecedence=1] {
+        kw<"field">
+        (ScalarVariable | ArrayVariable | HashVariable)
+        FunctionAttribute*
+        (("=" | UpdateOp) expression)?
+        semicolon
+    } |
+    MethodDefinition {
+        scope?
+        kw<"method">
+        FunctionName { !bareword Identifier }
+        functionModifiers?
+        (semicolon | Block)
+    } |
+    AdjustBlock { kw<"ADJUST"> Block } |
     SpecialBlock { kw<"sub">? (kw<"BEGIN"> | kw<"UNITCHECK"> | kw<"CHECK"> | kw<"INIT"> | kw<"END">) Block } |
     Ellipsis { "..." } |
     EmptyStatement { ~block ";" } |
@@ -152,13 +167,13 @@ expression[@isGroup=Expression] {
     ArrayRef |
     HashRef |
     ArrayAccessVariable {
-        (ScalarVariable | expression)
+        (ScalarVariable | PackageName ~methodName | expression)
         !arrayMember
         (ArrowOperator !arrowOperator)?
         arrayAccessor
     } |
     HashAccessVariable {
-        (ScalarVariable | expression)
+        (ScalarVariable | PackageName ~methodName | expression)
         !hashMember
         (ArrowOperator !arrowOperator)?
         hashAccessor
@@ -254,6 +269,7 @@ expression[@isGroup=Expression] {
         ((PackageName | ScalarVariable) ~methodName)
         ParenthesizedArguments?
     } |
+    PostfixDereference |
     CallExpressionRecursive { kw<"__SUB__"> !recursive ArrowOperator ParenthesizedArguments } |
     ArrayFunction {
         !arrayFunction
@@ -280,6 +296,15 @@ expression[@isGroup=Expression] {
         destructureFunction[@dynamicPrecedence=1] { kw<"each"> | kw<"values"> | kw<"keys"> }
         maybeParens<ArrayVariable | ArrayDereference | HashVariable | HashDereference >
     }
+}
+
+// Postfix dereference, as in `$list->@*`, `$hash->%*`, `$list->$#*` and the slices `$list->@[0, 1]` and
+// `$hash->@{qw(a b)}`.
+PostfixDereference {
+    (ScalarVariable | PackageName ~methodName | expression)
+    ArrowOperator
+    !arrowOperator
+    (("@" | "%" | "$" | "&" | "$#") "*" | ("@" | "%") (arrayAccessor | hashAccessor))
 }
 
 PackageName { !packageName Identifier ("::" !packageName (UnrestrictedIdentifier | Identifier))* }
@@ -363,15 +388,13 @@ HashDereference { "%" (ScalarDereference | ScalarVariable | "{" expression "}") 
 
 toReference { RefOp<"\\"> !unary expression }
 
-AnonymousFunction {
-    kw<"sub">
-    (
-        FunctionPrototype FunctionAttribute* |
-        FunctionAttribute* FunctionSignature |
-        FunctionAttribute+ |
-        FunctionAttribute* FunctionPrototypeAttribute FunctionAttribute* FunctionSignature?
-    )?
-    Block
+AnonymousFunction { (kw<"sub"> | kw<"method">) functionModifiers? Block }
+
+functionModifiers {
+    FunctionPrototype FunctionAttribute* |
+    FunctionAttribute* FunctionSignature |
+    FunctionAttribute+ |
+    FunctionAttribute* FunctionPrototypeAttribute FunctionAttribute* FunctionSignature?
 }
 
 reference {
