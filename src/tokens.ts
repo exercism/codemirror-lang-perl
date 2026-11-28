@@ -268,7 +268,12 @@ export const contextTracker = new ContextTracker<Context>({
                 return new Context('regex', context, stack.pos, { startDelimiter: 47, quoteLikeType: m });
         } else if (
             (context.type !== 'quote' || input.next != context.endDelimiter) &&
-            term !== InterpolatedStringContent
+            term !== InterpolatedStringContent &&
+            // In `s"a"b"` the quotes are the operator's delimiters, and they do not start a string.
+            term !== QuoteLikeStartDelimiter &&
+            term !== QuoteLikeSeparatorDelimiter &&
+            term !== QuoteLikeEndDelimiter &&
+            term !== StringContent
         ) {
             if (input.next == 34 /* " */ || input.next == 96 /* ` */) {
                 return new Context('quote', context, stack.pos, { startDelimiter: input.next });
@@ -414,6 +419,17 @@ export const specialScalarVariable = new ExternalTokenizer((input, stack) => {
         }
         if (!isSpecialVariableChar(first)) return;
         if (first == 36 /* $ */ && isIdentifierChar(second)) return;
+
+        // In `/^$word$/` the last `$` is an anchor, and `$/` would run past the closing delimiter.
+        const context = stack.context;
+        if (
+            context instanceof Context &&
+            context.interpolating &&
+            context.type !== 'root' &&
+            context.nestLevel == 0 &&
+            first === context.endDelimiter
+        )
+            return;
 
         // `$::` is the main package sigil, not the `$:` special variable followed by a bare `:`.
         if (first == 58 /* : */ && second == 58 /* : */) {
@@ -819,6 +835,9 @@ export const quoteLikeOperator = new ExternalTokenizer(
     { contextual: true }
 );
 
+// These take a block or a list, so a slash after them starts a pattern, as in `grep /x/, @list`.
+const blockListOperators = ['grep', 'map', 'join', 'sort', 'unpack'];
+
 const precededByListOperator = (input: InputStream) => {
     let offset = -1;
     while (isWhitespace(input.peek(offset))) --offset;
@@ -832,7 +851,13 @@ const precededByListOperator = (input: InputStream) => {
     if (before == 58 /* : */ && input.peek(offset - 1) == 58 /* : */) return false;
     let word = '';
     for (let i = offset + 1; i <= end; ++i) word += String.fromCharCode(input.peek(i));
-    return listOperators.includes(word) || word == 'print' || word == 'printf' || word == 'say';
+    return (
+        listOperators.includes(word) ||
+        blockListOperators.includes(word) ||
+        word == 'print' ||
+        word == 'printf' ||
+        word == 'say'
+    );
 };
 
 export const regex = new ExternalTokenizer(

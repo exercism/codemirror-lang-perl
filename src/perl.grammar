@@ -435,7 +435,7 @@ semicolon { StatementEnd | automaticSemicolon }
         (kw<"tr"> | kw<"y">)
         injectedComments?
         QuoteLikeStartDelimiter
-        StringContent
+        StringContent?
         quoteLikeMiddle
         StringContent?
         QuoteLikeEndDelimiter
@@ -597,7 +597,7 @@ maybeParens<content> { !noParens content | "(" !parens content ")" }
     maybeBraces<content> { content | "{" whitespace* content whitespace* "}" }
 
     ScalarVariable { "$" maybeBraces<Identifier> }
-    ArrayVariable { "@" $[+-_!] | "@\\^" $[A-Z] | "@" $[a-zA-Z_] $[a-zA-Z0-9_]* }
+    ArrayVariable { "@" $[_!+\-] | "@\\^" $[A-Z] | "@" $[a-zA-Z_] $[a-zA-Z0-9_]* }
     HashVariable { "%" $[!+-] | "%\\^" $[A-Z] | "%" $[a-zA-Z_] $[a-zA-Z0-9_]* }
     TypeGlob { "*" maybeBraces<Identifier> ("::" maybeBraces<Identifier>)* }
 
