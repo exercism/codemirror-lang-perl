@@ -1,6 +1,6 @@
 {
     "name": "@exercism/codemirror-lang-perl",
-    "version": "0.1.11",
+    "version": "1.0.0",
     "description": "Perl language support for CodeMirror, with autocomplete, for the Exercism editor",
     "author": "Glenn Rice <grice1@missouriwestern.edu>",
     "license": "MIT",
@@ -9,6 +9,9 @@
         "url": "git+https://github.com/exercism/codemirror-lang-perl.git"
     },
     "homepage": "https://github.com/exercism/codemirror-lang-perl",
+    "bugs": {
+        "url": "https://github.com/exercism/codemirror-lang-perl/issues"
+    },
     "scripts": {
         "format": "prettier --write .",
         "format:check": "prettier --check .",
@@ -17,7 +20,8 @@
         "generate-terms": "node generate-terms.js",
         "build": "rollup -c",
         "watch": "rollup -cw",
-        "test": "mocha"
+        "test": "mocha",
+        "prepare": "npm run build"
     },
     "type": "module",
     "main": "dist/index.cjs",
@@ -27,6 +31,11 @@
         "require": "./dist/index.cjs"
     },
     "types": "dist/index.d.ts",
+    "files": [
+        "dist",
+        "LICENSE",
+        "README.md"
+    ],
     "sideEffects": false,
     "dependencies": {
         "@codemirror/autocomplete": "^6.20.1",

@@ -20,6 +20,25 @@ The `exercism` branch adds:
 - `given`, `when` and `default` blocks.
 - Smaller parsing improvements, such as `s"a"b"`, `y///c`, `grep /x/, @list` and `/^$word$/`.
 
+## Install
+
+```sh
+npm install @exercism/codemirror-lang-perl
+```
+
+## Usage
+
+```js
+import { EditorView, basicSetup } from 'codemirror';
+import { perl } from '@exercism/codemirror-lang-perl';
+
+new EditorView({
+ doc: 'my $name = "World";\nprint "Hello, $name!\\n";\n',
+ extensions: [basicSetup, perl()],
+ parent: document.body
+});
+```
+
 ## API Reference
 
 - perl() → [LanguageSupport](https://codemirror.net/docs/ref#language.LanguageSupport)
@@ -31,4 +50,5 @@ The `exercism` branch adds:
 
 ## Development
 
-Run `npm install`, then `npm run build` and `npm test`.
+Run `npm install` to install the dependencies and build the package into `dist/`.
+Run `npm run build` to rebuild it, and `npm test` to run the tests.
