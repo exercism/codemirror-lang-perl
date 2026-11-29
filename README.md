@@ -13,12 +13,12 @@ Exercism's work is on the `exercism` branch, which is published as `@exercism/co
 The `exercism` branch adds:
 
 - Autocomplete for keywords, builtin functions, snippets, and the variables, subs, packages and constants declared in the file.
-  A `my` variable is offered only inside the block that declares it, and only after its declaration.
+  A `my` variable is offered after its declaration, inside the block that declares it.
   After a `$`, the elements of declared arrays and hashes are offered too, so `@items` gives `$items`.
 - Postfix dereference, such as `$list->@*`, `$hash->%*`, `$list->$#*` and the slices `$list->@[0, 1]` and `$hash->@{...}`.
 - The class feature of Perl 5.38: `class`, `field`, `method` and `ADJUST`.
 - `given`, `when` and `default` blocks.
-- Smaller parsing fixes, such as `s"a"b"`, `y///c`, `grep /x/, @list` and `/^$word$/`.
+- Smaller parsing improvements, such as `s"a"b"`, `y///c`, `grep /x/, @list` and `/^$word$/`.
 
 ## API Reference
 
