@@ -1,6 +1,6 @@
 {
     "name": "@exercism/codemirror-lang-perl",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Perl language support for CodeMirror, with autocomplete, for the Exercism editor",
     "author": "Glenn Rice <grice1@missouriwestern.edu>",
     "license": "MIT",

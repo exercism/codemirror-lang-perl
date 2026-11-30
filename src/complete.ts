@@ -1,10 +1,12 @@
 import type { Completion, CompletionContext, CompletionResult, CompletionSource } from '@codemirror/autocomplete';
-import { completeFromList, snippetCompletion } from '@codemirror/autocomplete';
+import { snippetCompletion } from '@codemirror/autocomplete';
 import { syntaxTree } from '@codemirror/language';
 import type { Text } from '@codemirror/state';
 import type { SyntaxNode } from '@lezer/common';
 import { IterMode, NodeWeakMap } from '@lezer/common';
 import { namedUnaryOperators, listOperators } from './operators';
+import { completeWords } from './complete-words';
+import { onlyAtCursor } from './typed-word';
 
 /// A collection of Perl snippets.
 export const snippets: readonly Completion[] = [
@@ -83,7 +85,7 @@ const globalVariables = ['$_', '$0', '$1', '$a', '$b', '$!', '$@', '@_', '@ARGV'
     (label): Completion => ({ label, type: 'variable' })
 );
 
-const keywordSource = completeFromList([...snippets, ...keywords, ...builtins]);
+const keywordSource = completeWords([...snippets, ...keywords, ...builtins]);
 
 // Nodes that start a new scope for the names declared inside them.
 const scopeNodes = new Set([
@@ -250,6 +252,7 @@ export const localCompletionSource: CompletionSource = (context: CompletionConte
     let declarations: Declaration[] = [];
     for (let node: SyntaxNode | null = inner; node; node = node.parent)
         if (scopeNodes.has(node.name)) declarations = declarations.concat(getScope(context.state.doc, node));
+    declarations = declarations.filter((decl) => !onlyAtCursor(context, decl.name));
 
     return { options: options(declarations, sigil, context.pos), from: word.from, validFor: /^[$@%]?\w*$/ };
 };
