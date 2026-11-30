@@ -617,6 +617,9 @@ export const heredoc = new ExternalTokenizer(
 const scanEscape = (input: InputStream) => {
     const after = input.peek(1);
 
+    // A backslash at the end of the file has no character to escape yet.
+    if (after < 0) return 1;
+
     // Restricted range octal character
     if (after >= 48 && after <= 55 /* 0-7 */) {
         let size = 2,

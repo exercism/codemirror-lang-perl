@@ -7,5 +7,5 @@ register('ts-node/esm/transpile-only', pathToFileURL('./'));
 
 module.exports = {
     extension: ['ts'],
-    spec: ['test/test.ts', 'test/completion.ts', 'test/word-completion.ts', 'test/typed-word.ts']
+    spec: ['test/test.ts', 'test/completion.ts', 'test/word-completion.ts', 'test/typed-word.ts', 'test/truncated.ts']
 };
